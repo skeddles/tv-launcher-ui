@@ -17,6 +17,14 @@ export interface SystemDef {
 }
 
 export const SYSTEMS: SystemDef[] = [
+  { id: 'atari2600', name: 'Atari 2600', cores: [{ core: 'stella' }], exts: ['a26', 'bin'], art: ['Atari - 2600'] },
+  {
+    id: 'colecovision',
+    name: 'ColecoVision',
+    cores: [{ core: 'gearcoleco', bios: ['colecovision.rom'] }],
+    exts: ['col', 'cv', 'rom'],
+    art: ['Coleco - ColecoVision'],
+  },
   { id: 'nes', name: 'NES', cores: [{ core: 'mesen' }], exts: ['nes', 'fds', 'unf'], art: ['Nintendo - Nintendo Entertainment System'] },
   {
     id: 'snes',

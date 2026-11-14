@@ -55,7 +55,8 @@ restart/shut down, versions).
 ROMs live on the TV in `~/Games/ROMs/<system>/` (shown on the Games page) and
 `~/Games/ROMs Extra/<system>/` (only under **All games**). System folder names
 are the ids in `server/systems.ts` (`nes`, `snes`, `n64`, `gb`, `gba`, `nds`,
-`psx`, `ps2`, `gamecube`, `wii`, `megadrive`, `saturn`, `dreamcast`, …).
+`psx`, `ps2`, `gamecube`, `wii`, `megadrive`, `saturn`, `dreamcast`, `atari2600`,
+`colecovision`, …). ColecoVision needs its BIOS as `~/Games/BIOS/colecovision.rom`.
 Multi-file games can sit in their own subfolder; only the `.cue`/`.m3u` shows.
 
 Every system runs in **RetroArch** (Flatpak), started straight into the game
