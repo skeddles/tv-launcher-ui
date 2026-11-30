@@ -12,6 +12,7 @@ import { romShortTags } from './romTags'
 import { deleteRomFiles, fetchRoms, markPlayed, romTile, setFavorite, type RomGame, type RomLibrary } from './games'
 import { forgetRecent, markRecent } from './prefs'
 import { fetchLocalApps, openLocalApp, type LocalApp } from './localApps'
+import { builtLabel, fetchDevGames, type DevGame } from './devGames'
 import { steamStates, type SteamState } from './steamState'
 import { installedItchGames, ITCH_APP, itchPlay, itchUpdateStatus, startItchUpdate, type InstalledItchGame } from './itch'
 
@@ -52,6 +53,7 @@ interface LibraryState {
   roms: RomLibrary // emulated games on this TV
   local: LocalApp[] // your own apps and games (folders on the TV)
   itch: InstalledItchGame[] // games installed by the itch app
+  dev: DevGame[] // your own game builds, copied from a desktop
   steamState: Record<string, SteamState> // Steam games still downloading
 }
 
@@ -65,6 +67,7 @@ let state: LibraryState = {
   roms: { systems: [], games: [] },
   local: [],
   itch: [],
+  dev: [],
   steamState: {},
 }
 const listeners = new Set<() => void>()
@@ -82,14 +85,21 @@ export function notify(message: string) {
 }
 
 export async function refreshLibrary() {
-  const [flatpaks, games, local, itch, steamState] = await Promise.all([
+  const [flatpaks, games, local, itch, dev, steamState] = await Promise.all([
     tv.listFlatpaks().catch(() => [] as InstalledFlatpak[]),
     tv.listSteamGames().catch(() => [] as SteamGame[]),
     fetchLocalApps(),
     installedItchGames().catch(() => [] as InstalledItchGame[]),
+    fetchDevGames(),
     steamStates(),
   ])
-  set({ loaded: true, flatpaks, games, local, itch, steamState })
+  set({ loaded: true, flatpaks, games, local, itch, dev: dev ?? [], steamState })
+}
+
+/** Your game builds: a new one can land any time (copied from a desktop). */
+export async function refreshDevGames() {
+  const dev = await fetchDevGames()
+  if (dev && JSON.stringify(dev) !== JSON.stringify(state.dev)) set({ dev })
 }
 
 /** Games installed by the itch app (you may have installed one in it just now). */
@@ -194,6 +204,7 @@ export function startLibrary() {
       if (JSON.stringify(steamState) !== JSON.stringify(state.steamState)) set({ steamState })
     })
   }, 60 * 1000)
+  setInterval(() => void refreshDevGames(), 15 * 1000)
   tv.onEvent((e) => {
     if (e.type === 'install-progress') set({ installing: { ...state.installing, [e.appId]: e.percent } })
     if (e.type === 'notice') notify(e.message)
@@ -395,11 +406,25 @@ export function itchTiles(games: InstalledItchGame[]): TileModel[] {
   })
 }
 
+/** Your own game builds (copied from a desktop), newest build first. */
+export function devTiles(games: DevGame[]): TileModel[] {
+  return games.map((g) => ({
+    id: `dev:${g.id}`,
+    title: g.name,
+    color: colorFor(g.id),
+    tags: ['games' as const],
+    launch: { kind: 'itch-game' as const, folder: g.id },
+    subtitle: builtLabel(g.updated) || undefined,
+    kind: 'game' as const,
+  }))
+}
+
 export function allTiles(s: LibraryState = state): TileModel[] {
   return [
     ...serviceTiles(),
     ...gameTiles(s.games, s.steamState),
     ...itchTiles(s.itch),
+    ...devTiles(s.dev),
     ...localTiles(s.local),
     ...appTiles(s.flatpaks),
     ...romTiles(s),
