@@ -1,16 +1,13 @@
 // Your own game builds (Linux or Windows programs, not web pages), copied to the
 // TV from a desktop after each build, for testing:
 //
-//   ~/.var/app/io.itch.itch/config/itch/apps/<folder>/tvgame.json  (required)
-//     { "name": "Emerald City" }
-//   ~/.var/app/io.itch.itch/config/itch/apps/<folder>/...          the exported game
+//   ~/Games/Dev/<id>/tvgame.json  (required)  { "name": "Emerald City" }
+//   ~/Games/Dev/<id>/...                      the exported game
 //
-// They live in the itch app's apps folder because the shell already starts
-// games from there (launch kind 'itch-game': a Linux build as is, a Windows
-// build through Wine, both inside the itch app's Flatpak, with the controller
-// handed to the game). tvgame.json marks a folder as yours, so the itch app's
-// own installs aren't listed twice. The time it was written is when the build
-// landed, shown under the tile.
+// tvgame.json is written by tv-os's tvlauncher-add-game as the build lands, so
+// its time is shown under the tile. The shell starts a build with launch kind
+// 'dev-game' (tv-os shell/lib/devgame.cjs): a Linux build as is, a Windows
+// build through umu-run.
 //
 //   GET /dev-games.json -> [{ id, name, updated }]
 
@@ -19,13 +16,13 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
-export const DEV_DIR = process.env.TVLAUNCHER_DEV_GAMES_DIR || join(homedir(), '.var/app/io.itch.itch/config/itch/apps')
+export const DEV_DIR = process.env.TVLAUNCHER_DEV_GAMES_DIR || join(homedir(), 'Games/Dev')
 const MANIFEST = 'tvgame.json'
-// The shell's own rule for these folder names (shell/lib/itchgame.cjs)
-const FOLDER = /^[\w][\w.\- ]*$/
+// The shell's rule for build ids (tv-os shell/lib/devgame.cjs)
+const ID = /^[a-z0-9][a-z0-9-]{0,50}$/
 
 export interface DevGame {
-  id: string // its folder
+  id: string // its folder in ~/Games/Dev
   name: string
   updated: string // ISO time the build was copied
 }
@@ -39,7 +36,7 @@ export function listDevGames(dir = DEV_DIR): DevGame[] {
   }
   const out: DevGame[] = []
   for (const id of names) {
-    if (!FOLDER.test(id) || id.includes('..')) continue
+    if (!ID.test(id)) continue
     const file = join(dir, id, MANIFEST)
     let updated: Date
     try {

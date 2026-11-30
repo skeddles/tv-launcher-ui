@@ -413,7 +413,7 @@ export function devTiles(games: DevGame[]): TileModel[] {
     title: g.name,
     color: colorFor(g.id),
     tags: ['games' as const],
-    launch: { kind: 'itch-game' as const, folder: g.id },
+    launch: { kind: 'dev-game' as const, id: g.id },
     subtitle: builtLabel(g.updated) || undefined,
     kind: 'game' as const,
   }))
