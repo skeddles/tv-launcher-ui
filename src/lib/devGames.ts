@@ -1,8 +1,8 @@
-// Your own game builds copied to the TV from a desktop (server/devGames.ts).
-// Started like an itch game, straight from the itch app's apps folder.
+// Your own game builds copied to the TV from a desktop (server/devGames.ts),
+// in ~/Games/Dev. The shell starts them (launch kind 'dev-game').
 
 export interface DevGame {
-  id: string // its folder in the itch app's apps folder
+  id: string // its folder in ~/Games/Dev
   name: string
   updated: string // ISO time the build was copied
 }
