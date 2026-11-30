@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Header } from '../components/Header'
 import { Tile } from '../components/Tile'
 import { emulatorSettingsTile, favoriteGames, recentlyPlayed, suggestedRows } from '../lib/games'
-import { gameTiles, localTiles, refreshRoms, romTiles, useLibrary } from '../lib/library'
+import { devTiles, gameTiles, localTiles, refreshRoms, romTiles, useLibrary } from '../lib/library'
 import { goTo } from '../lib/place'
 import { ItchInstalledRow } from './Itch'
 import { TileRow } from './shared'
@@ -48,6 +48,8 @@ export function Games() {
   const romsLoaded = lib.roms.games.length > 0
   const rows = useMemo(() => suggestedRows(lib.roms, seed), [lib.roms, seed])
   const hasRecent = lib.roms.games.some((g) => g.playedAt)
+  // Your builds copied from a desktop first (newest on the left), then your web games
+  const yours = [...devTiles(lib.dev), ...localTiles(lib.local, 'game')]
 
   return (
     <>
@@ -67,7 +69,7 @@ export function Games() {
       ))}
       <TileRow first={!hasRecent && !romsLoaded} title="Steam" tiles={gameTiles(lib.games)} />
       <ItchInstalledRow />
-      {localTiles(lib.local, 'game').length > 0 && <TileRow title="Your games" tiles={localTiles(lib.local, 'game')} />}
+      {yours.length > 0 && <TileRow title="Your games" tiles={yours} />}
       {rows.slice(1).map((r) => (
         <TileRow
           key={r.key}
