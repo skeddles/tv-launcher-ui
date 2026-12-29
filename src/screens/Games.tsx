@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Header } from '../components/Header'
 import { Tile } from '../components/Tile'
 import { emulatorSettingsTile, favoriteGames, recentlyPlayed, suggestedRows } from '../lib/games'
-import { devTiles, gameTiles, localTiles, refreshRoms, romTiles, useLibrary } from '../lib/library'
+import { devTiles, epicTiles, gameTiles, localTiles, refreshRoms, romTiles, useLibrary } from '../lib/library'
 import { goTo } from '../lib/place'
 import { ItchInstalledRow } from './Itch'
 import { TileRow } from './shared'
@@ -68,6 +68,7 @@ export function Games() {
         />
       ))}
       <TileRow first={!hasRecent && !romsLoaded} title="Steam" tiles={gameTiles(lib.games)} />
+      {lib.epic.length > 0 && <TileRow title="Epic Games" tiles={epicTiles(lib.epic)} />}
       <ItchInstalledRow />
       {yours.length > 0 && <TileRow title="Your games" tiles={yours} />}
       {rows.slice(1).map((r) => (
