@@ -5,7 +5,7 @@ import { netflixCatalog } from '../lib/netflixRows'
 import { catalog, orderRows, type PlexKind, type RowDef } from '../lib/plexRows'
 import { MediaRow } from './Browse'
 import { Tile } from '../components/Tile'
-import { allTiles, appTiles, gameTiles, plexTiles, romTiles, serviceTiles, useLibrary } from '../lib/library'
+import { allTiles, appTiles, epicTiles, gameTiles, plexTiles, romTiles, serviceTiles, useLibrary } from '../lib/library'
 import { goTo } from '../lib/place'
 import { usePrefs } from '../lib/prefs'
 import { ContinueRow, FavoritesRow } from './Games'
@@ -136,7 +136,7 @@ export function Home() {
       {lib.plex && lib.plex.recentlyAdded.length > 0 && (
         <TileRow carousel title="Recently added on Plex" tiles={plexTiles(lib.plex.recentlyAdded)} />
       )}
-      <TileRow title="Games" tiles={gameTiles(lib.games)} />
+      <TileRow title="Games" tiles={[...epicTiles(lib.epic), ...gameTiles(lib.games)]} />
       <TileRow title="Apps" tiles={appTiles(lib.flatpaks)} extra={<StoreTile row="Apps" />} />
       <HomeMix />
     </>

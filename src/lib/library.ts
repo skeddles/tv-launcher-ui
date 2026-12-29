@@ -13,6 +13,7 @@ import { deleteRomFiles, fetchRoms, markPlayed, romTile, setFavorite, type RomGa
 import { forgetRecent, markRecent } from './prefs'
 import { fetchLocalApps, openLocalApp, type LocalApp } from './localApps'
 import { builtLabel, fetchDevGames, type DevGame } from './devGames'
+import { epicPlay, fetchEpicGames, type EpicGame } from './epic'
 import { steamStates, type SteamState } from './steamState'
 import { installedItchGames, ITCH_APP, itchPlay, itchUpdateStatus, startItchUpdate, type InstalledItchGame } from './itch'
 
@@ -54,6 +55,7 @@ interface LibraryState {
   local: LocalApp[] // your own apps and games (folders on the TV)
   itch: InstalledItchGame[] // games installed by the itch app
   dev: DevGame[] // your own game builds, copied from a desktop
+  epic: EpicGame[] // Epic games installed with Heroic
   steamState: Record<string, SteamState> // Steam games still downloading
 }
 
@@ -68,6 +70,7 @@ let state: LibraryState = {
   local: [],
   itch: [],
   dev: [],
+  epic: [],
   steamState: {},
 }
 const listeners = new Set<() => void>()
@@ -85,15 +88,16 @@ export function notify(message: string) {
 }
 
 export async function refreshLibrary() {
-  const [flatpaks, games, local, itch, dev, steamState] = await Promise.all([
+  const [flatpaks, games, local, itch, dev, epic, steamState] = await Promise.all([
     tv.listFlatpaks().catch(() => [] as InstalledFlatpak[]),
     tv.listSteamGames().catch(() => [] as SteamGame[]),
     fetchLocalApps(),
     installedItchGames().catch(() => [] as InstalledItchGame[]),
     fetchDevGames(),
+    fetchEpicGames(),
     steamStates(),
   ])
-  set({ loaded: true, flatpaks, games, local, itch, dev: dev ?? [], steamState })
+  set({ loaded: true, flatpaks, games, local, itch, dev: dev ?? [], epic, steamState })
 }
 
 /** Your game builds: a new one can land any time (copied from a desktop). */
@@ -406,6 +410,19 @@ export function itchTiles(games: InstalledItchGame[]): TileModel[] {
   })
 }
 
+/** Epic games installed with Heroic, started without Heroic's window. */
+export function epicTiles(games: EpicGame[]): TileModel[] {
+  return games.map((g) => ({
+    id: `epic:${g.id}`,
+    title: g.title,
+    color: colorFor(g.id),
+    tags: ['games' as const],
+    image: g.image ?? undefined,
+    launch: epicPlay(g.id),
+    kind: 'game' as const,
+  }))
+}
+
 /** Your own game builds (copied from a desktop), newest build first. */
 export function devTiles(games: DevGame[]): TileModel[] {
   return games.map((g) => ({
@@ -423,6 +440,7 @@ export function allTiles(s: LibraryState = state): TileModel[] {
   return [
     ...serviceTiles(),
     ...gameTiles(s.games, s.steamState),
+    ...epicTiles(s.epic),
     ...itchTiles(s.itch),
     ...devTiles(s.dev),
     ...localTiles(s.local),

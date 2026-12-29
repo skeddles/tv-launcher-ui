@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import { devGamesApi } from './server/devGames.ts'
+import { epicApi } from './server/epic.ts'
 import { gamesApi } from './server/games.ts'
 import { itchApi } from './server/itch.ts'
 import { localApps } from './server/localApps.ts'
@@ -52,7 +53,7 @@ const tmdbProxy: ProxyOptions = {
 }
 
 export default defineConfig({
-  plugins: [react(), tmdbRegion(), gamesApi(), itchApi(), localApps(), steamApi(), logosApi(), devGamesApi()],
+  plugins: [react(), tmdbRegion(), gamesApi(), itchApi(), localApps(), steamApi(), logosApi(), devGamesApi(), epicApi()],
   // Relative asset paths so the shell can load the fallback build from disk.
   base: './',
   server: {
